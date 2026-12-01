@@ -1,0 +1,6 @@
+{
+  "name": "MarketPulse Brief",
+  "description": "Real-time market news tracker and Bullish/Bearish sentiment analyzer for trading archives and financial feeds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

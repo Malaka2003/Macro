@@ -122,16 +122,16 @@ export function DeepSeekLoginModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="deepseek-login-title"
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div className="w-full max-w-xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-[#0C1528]">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-slate-700" aria-hidden="true" />
-            <h2 id="deepseek-login-title" className="font-display text-base font-bold text-slate-900">
+            <Cpu className="h-4 w-4 text-slate-700 dark:text-indigo-400" aria-hidden="true" />
+            <h2 id="deepseek-login-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
               DeepSeek Dual-AI Consensus
             </h2>
           </div>
@@ -139,7 +139,7 @@ export function DeepSeekLoginModal({
             type="button"
             onClick={onClose}
             aria-label="Close DeepSeek dialog"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -147,8 +147,8 @@ export function DeepSeekLoginModal({
 
         <div className="space-y-4 px-5 py-5">
           {envConfigured && (
-            <div className="flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-900">
-              <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200">
+              <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
               <span>
                 DeepSeek API is active via your server environment (<code className="font-mono">DEEPSEEK_API_KEY</code>). Every article is automatically cross-checked by both Gemini and DeepSeek.
               </span>
@@ -156,15 +156,15 @@ export function DeepSeekLoginModal({
           )}
 
           {session && (
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 dark:border-emerald-800/70 dark:bg-emerald-950/35">
               <div className="flex items-center gap-2.5 min-w-0">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-emerald-900">
+                  <div className="truncate text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                     DeepSeek connected ({session.email})
                   </div>
-                  <div className="text-xs text-emerald-700">
-                    Dual-AI consensus active for incoming & archive news
+                  <div className="text-xs text-emerald-700 dark:text-emerald-400">
+                    Dual-AI consensus active for incoming &amp; archive news
                   </div>
                 </div>
               </div>
@@ -172,7 +172,7 @@ export function DeepSeekLoginModal({
                 type="button"
                 onClick={handleDisconnect}
                 disabled={isLoading}
-                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-100 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Disconnect</span>
@@ -180,21 +180,21 @@ export function DeepSeekLoginModal({
             </div>
           )}
 
-          <p className="text-xs leading-relaxed text-slate-600">
+          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             Combine DeepSeek with Gemini for higher-accuracy Bullish/Bearish consensus. Sign in with Google on{' '}
             <a
               href="https://chat.deepseek.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-slate-800 underline"
+              className="inline-flex items-center gap-1 font-semibold text-slate-800 underline dark:text-sky-400"
             >
               chat.deepseek.com
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
-            {' '}and connect your session token, or configure <code className="font-mono text-slate-800">DEEPSEEK_API_KEY</code> in Settings &gt; Secrets.
+            {' '}and connect your session token, or configure <code className="font-mono text-slate-800 dark:text-slate-200">DEEPSEEK_API_KEY</code> in Settings &gt; Secrets.
           </p>
 
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 w-fit">
+          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 w-fit dark:border-slate-700 dark:bg-[#081021]">
             <button
               type="button"
               onClick={() => {
@@ -202,7 +202,9 @@ export function DeepSeekLoginModal({
                 setError(null);
               }}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                mode === 'GOOGLE_SESSION' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                mode === 'GOOGLE_SESSION'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-blue-600 dark:text-white'
+                  : 'text-slate-600 dark:text-slate-300'
               }`}
             >
               Google Login Session
@@ -214,49 +216,51 @@ export function DeepSeekLoginModal({
                 setError(null);
               }}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                mode === 'ACCOUNT' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                mode === 'ACCOUNT'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-blue-600 dark:text-white'
+                  : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              Email & Password
+              Email &amp; Password
             </button>
           </div>
 
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-200">
               {error}
             </div>
           )}
 
           {mode === 'GOOGLE_SESSION' ? (
             <div className="space-y-4">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 dark:border-slate-700 dark:bg-[#081021]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-800">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Step 1: Sign in with Google on DeepSeek
                   </span>
                   <a
                     href="https://chat.deepseek.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 whitespace-nowrap"
                   >
                     <span>Open chat.deepseek.com</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5">
-                  <span className="text-xs text-slate-600">
-                    Step 2: In that tab press <code className="font-mono text-slate-800">F12</code> → Console, run this helper, and paste below:
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5 dark:border-slate-700">
+                  <span className="text-xs text-slate-600 dark:text-slate-400">
+                    Step 2: In that tab press <code className="font-mono text-slate-800 dark:text-slate-200">F12</code> → Console, run this helper, and paste below:
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyHelper}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100 whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 whitespace-nowrap cursor-pointer"
                   >
                     {copiedHelper ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                        <span className="text-emerald-700">Copied</span>
+                        <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                        <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
                       </>
                     ) : (
                       <>
@@ -270,7 +274,7 @@ export function DeepSeekLoginModal({
 
               <form onSubmit={handleSessionConnect} className="space-y-3">
                 <div>
-                  <label htmlFor="ds-session-email" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="ds-session-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Google / DeepSeek Email Label (Optional)
                   </label>
                   <input
@@ -279,11 +283,11 @@ export function DeepSeekLoginModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="your-google-email@gmail.com"
-                    className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#081021] dark:text-slate-100 dark:focus:border-sky-400"
                   />
                 </div>
                 <div>
-                  <label htmlFor="ds-user-token" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="ds-user-token" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     DeepSeek Session Token (<code className="font-mono">userToken</code>)
                   </label>
                   <input
@@ -292,11 +296,11 @@ export function DeepSeekLoginModal({
                     value={userToken}
                     onChange={(e) => setUserToken(e.target.value)}
                     placeholder="Paste token copied from chat.deepseek.com"
-                    className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 font-mono text-xs text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 font-mono text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#081021] dark:text-slate-100 dark:focus:border-sky-400"
                   />
                 </div>
                 <div>
-                  <label htmlFor="ds-cookie" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="ds-cookie" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Session Cookie Header (Optional)
                   </label>
                   <textarea
@@ -305,14 +309,14 @@ export function DeepSeekLoginModal({
                     value={cookieHeader}
                     onChange={(e) => setCookieHeader(e.target.value)}
                     placeholder="ds_session=...; cf_clearance=..."
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 font-mono text-xs text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 font-mono text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#081021] dark:text-slate-100 dark:focus:border-sky-400"
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="submit"
                     disabled={isLoading || (!userToken.trim() && !cookieHeader.trim())}
-                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
                   >
                     {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                     <span>Connect DeepSeek Session</span>
@@ -323,7 +327,7 @@ export function DeepSeekLoginModal({
           ) : (
             <form onSubmit={handleAccountLogin} className="space-y-3">
               <div>
-                <label htmlFor="ds-email" className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="ds-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   DeepSeek Email
                 </label>
                 <input
@@ -333,11 +337,11 @@ export function DeepSeekLoginModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your-email@example.com"
-                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#081021] dark:text-slate-100 dark:focus:border-sky-400"
                 />
               </div>
               <div>
-                <label htmlFor="ds-password" className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="ds-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Password
                 </label>
                 <input
@@ -347,14 +351,14 @@ export function DeepSeekLoginModal({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your DeepSeek password"
-                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-[#081021] dark:text-slate-100 dark:focus:border-sky-400"
                 />
               </div>
               <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
                 >
                   {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                   <span>Sign In to DeepSeek</span>

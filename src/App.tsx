@@ -1,28 +1,68 @@
 import { AlertCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArticleInspector } from './components/ArticleInspector';
-import { ComparisonMatrix } from './components/ComparisonMatrix';
 import {
   DeepSeekLoginModal,
   type DeepSeekSessionInfo,
 } from './components/DeepSeekLoginModal';
-import { NewsFeedList, type SortMode } from './components/NewsFeedList';
+import { type SortMode } from './components/NewsFeedList';
 import { QuickAnalyzeModal } from './components/QuickAnalyzeModal';
-import { SentimentSummaryStrip } from './components/SentimentSummaryStrip';
 import {
-  SiteControlBar,
   type LanguageMode,
   type SourcePreset,
   type ViewMode,
   type WatchInterval,
 } from './components/SiteControlBar';
 import { SiteLoginModal, type SiteSessionInfo } from './components/SiteLoginModal';
-import { TopBar, type NavFilter } from './components/TopBar';
-import type { AiEngineStatus, AnalyzedArticle, SiteFeedResponse } from './types';
+import { TerminalHeader } from './components/TerminalHeader';
+import { TerminalSidebar } from './components/TerminalSidebar';
+import { type NavFilter } from './components/TopBar';
+import { AlertsPage, computeLiveAlerts } from './pages/AlertsPage';
+import { CorrelationsPage } from './pages/CorrelationsPage';
+import { CryptoMarketPage } from './pages/CryptoMarketPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { EconomicCalendarPage } from './pages/EconomicCalendarPage';
+import { GlobalLiquidityPage } from './pages/GlobalLiquidityPage';
+import { MacroDataPage } from './pages/MacroDataPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { SignalsNewsPage } from './pages/SignalsNewsPage';
+import { WatchlistPage } from './pages/WatchlistPage';
+import type {
+  AiEngineStatus,
+  AnalyzedArticle,
+  MacroDashboardResponse,
+  NavSection,
+  SiteFeedResponse,
+} from './types';
 
 const SL_TRADING_URL = 'https://www.sltradingacademy.com/archive';
 const TRADING_ECONOMICS_URL = 'https://tradingeconomics.com/news';
 const SEEN_STORAGE_KEY = 'marketpulse_seen_urls_v1';
+const THEME_STORAGE_KEY = 'macrovault_theme_v1';
+const WATCHLIST_STORAGE_KEY = 'macrovault_watchlist_v1';
+const DEFAULT_WATCHLIST = ['bitcoin', 'ethereum', 'solana'];
+
+function readInitialTheme(): 'dark' | 'light' {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark';
+}
+
+function readInitialWatchlist(): string[] {
+  try {
+    const raw = localStorage.getItem(WATCHLIST_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_WATCHLIST;
+}
 
 function readSeenUrls(scopeKey: string): Set<string> | null {
   try {
@@ -57,6 +97,19 @@ function isWithinLast24Hours(iso: string | null): boolean {
 }
 
 export default function App() {
+  // Terminal Shell & Macro State
+  const [activeSection, setActiveSection] = useState<NavSection>('DASHBOARD');
+  const [theme, setTheme] = useState<'dark' | 'light'>(readInitialTheme);
+  const [watchlistIds, setWatchlistIds] = useState<string[]>(readInitialWatchlist);
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [macroData, setMacroData] = useState<MacroDashboardResponse | null>(null);
+  const [isMacroLoading, setIsMacroLoading] = useState(true);
+  const [isMacroRefreshing, setIsMacroRefreshing] = useState(false);
+  const [macroError, setMacroError] = useState<string | null>(null);
+
+  // News & Dual-AI Signals Desk State
   const [sourcePreset, setSourcePreset] = useState<SourcePreset>('SL_TRADING');
   const [siteUrl, setSiteUrl] = useState(SL_TRADING_URL);
   const [siteTitle, setSiteTitle] = useState('SL Trading Academy');
@@ -87,6 +140,64 @@ export default function App() {
   const [aiStatus, setAiStatus] = useState<AiEngineStatus | null>(null);
 
   const knownSessionUrlsRef = useRef<Set<string>>(new Set());
+
+  // Sync Tailwind dark class on <html>
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  // Persist watchlist
+  useEffect(() => {
+    try {
+      localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(watchlistIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [watchlistIds]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const handleToggleWatchlist = (coinId: string) => {
+    setWatchlistIds((prev) =>
+      prev.includes(coinId) ? prev.filter((id) => id !== coinId) : [...prev, coinId]
+    );
+  };
+
+  const handleSelectSection = (sec: NavSection) => {
+    setActiveSection(sec);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const fetchMacroOverview = useCallback(async (isRefresh = false) => {
+    if (isRefresh) {
+      setIsMacroRefreshing(true);
+    } else {
+      setIsMacroLoading(true);
+    }
+    setMacroError(null);
+
+    try {
+      const url = isRefresh ? '/api/macro/overview?refresh=1' : '/api/macro/overview';
+      const res = await fetch(url);
+      const data = (await res.json()) as MacroDashboardResponse & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to fetch macro and crypto market overview.');
+      }
+      setMacroData(data);
+    } catch (err) {
+      setMacroError(err instanceof Error ? err.message : 'Unable to load macro dashboard data.');
+    } finally {
+      setIsMacroLoading(false);
+      setIsMacroRefreshing(false);
+    }
+  }, []);
 
   const fetchSiteFeed = useCallback(
     async (
@@ -216,8 +327,10 @@ export default function App() {
     [siteSession, deepSeekSession]
   );
 
-  // Initial fetch + AI status check on mount
+  // Initial fetches on mount
   useEffect(() => {
+    fetchMacroOverview(false);
+
     fetch('/api/ai-status')
       .then((r) => (r.ok ? r.json() : null))
       .then((s) => {
@@ -318,8 +431,12 @@ export default function App() {
     [articles]
   );
 
+  const effectiveSignalSearch = useMemo(() => {
+    return (searchQuery || globalSearch).trim().toLowerCase();
+  }, [searchQuery, globalSearch]);
+
   const filteredArticles = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = effectiveSignalSearch;
 
     const list = articles.filter((item) => {
       if (activeNav === 'INCOMING' && !item.isNew) return false;
@@ -357,99 +474,121 @@ export default function App() {
       });
     }
     return sorted;
-  }, [articles, activeNav, searchQuery, sortMode]);
+  }, [articles, activeNav, effectiveSignalSearch, sortMode]);
 
   const selectedArticle = useMemo(() => {
     if (filteredArticles.length === 0) return null;
     return filteredArticles.find((a) => a.id === selectedId) || filteredArticles[0];
   }, [filteredArticles, selectedId]);
 
+  const liveAlerts = useMemo(
+    () => computeLiveAlerts(macroData, articles),
+    [macroData, articles]
+  );
+
   return (
-    <div id="top" className="min-h-screen bg-slate-50 text-slate-900">
-      <TopBar
-        activeNav={activeNav}
-        onSelectNav={setActiveNav}
-        onSyncNow={handleSyncNow}
-        isSyncing={isSyncing || isLoading}
-        incomingCount={incomingCount}
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#060B17] dark:text-slate-100">
+      <TerminalHeader
+        activeSection={activeSection}
+        onSelectSection={handleSelectSection}
+        searchQuery={globalSearch}
+        onChangeSearch={setGlobalSearch}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        alertCount={liveAlerts.length}
+        mobileMenuOpen={mobileMenuOpen}
+        onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
       />
 
-      <SiteControlBar
-        sourcePreset={sourcePreset}
-        onSelectPreset={handleSelectPreset}
-        siteUrl={siteUrl}
-        onSubmitSiteUrl={handleSubmitSiteUrl}
-        watchInterval={watchInterval}
-        onChangeWatchInterval={setWatchInterval}
-        languageMode={languageMode}
-        onChangeLanguageMode={setLanguageMode}
-        viewMode={viewMode}
-        onChangeViewMode={setViewMode}
-        lastSyncedAt={lastSyncedAt}
-        isLoading={isLoading || isSyncing}
-        onOpenCustomAnalyzer={() => setIsCustomModalOpen(true)}
-        siteSession={siteSession}
-        onOpenSiteLogin={() => setIsSiteLoginOpen(true)}
-        deepSeekSession={deepSeekSession}
-        aiStatus={aiStatus}
-        onOpenDeepSeekLogin={() => setIsDeepSeekLoginOpen(true)}
-      />
+      <div className="mx-auto flex max-w-[1600px]">
+        <TerminalSidebar
+          activeSection={activeSection}
+          onSelectSection={handleSelectSection}
+          alertCount={liveAlerts.length}
+          watchlistCount={watchlistIds.length}
+          incomingSignalsCount={incomingCount}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
 
-      <SentimentSummaryStrip
-        articles={articles}
-        incomingCount={incomingCount}
-        siteTitle={siteTitle}
-      />
-
-      {error && (
-        <div className="border-b border-rose-200 bg-rose-50">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-2.5 text-sm text-rose-800">
-              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{error}</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleSyncNow}
-              className="rounded-md border border-rose-300 bg-white px-3 py-1 text-xs font-semibold text-rose-800 hover:bg-rose-50 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Retry
-            </button>
-          </div>
-        </div>
-      )}
-
-      <main className="mx-auto max-w-[1440px]">
-        {viewMode === 'TABLE' ? (
-          <div className="space-y-2 pb-10">
-            <ComparisonMatrix
-              articles={filteredArticles}
-              allArticles={articles}
-              selectedId={selectedArticle?.id || null}
-              onSelectArticle={(article) => setSelectedId(article.id)}
-              searchQuery={searchQuery}
-              onChangeSearch={setSearchQuery}
-              sortMode={sortMode}
-              onChangeSort={setSortMode}
-              languageMode={languageMode}
-              onOpenDeepSeekLogin={() => setIsDeepSeekLoginOpen(true)}
-              isLoading={isLoading}
-            />
-            {selectedArticle && (
-              <div className="px-4 sm:px-6">
-                <ArticleInspector
-                  article={selectedArticle}
-                  languageMode={languageMode}
-                  embedded
-                />
+        <main className="flex-1 min-w-0">
+          {macroError && activeSection !== 'SIGNALS' && activeSection !== 'SETTINGS' && (
+            <div className="mx-4 mt-4 sm:mx-6 flex items-center justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{macroError}</span>
               </div>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <NewsFeedList
-              articles={filteredArticles}
-              selectedId={selectedArticle?.id || null}
+              <button
+                type="button"
+                onClick={() => fetchMacroOverview(true)}
+                className="rounded-md border border-rose-300 bg-white px-3 py-1 font-semibold text-rose-800 hover:bg-rose-50 dark:border-rose-700 dark:bg-rose-900/50 dark:text-rose-100 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {activeSection === 'DASHBOARD' && (
+            <DashboardPage
+              data={macroData}
+              isLoading={isMacroLoading}
+              isRefreshing={isMacroRefreshing}
+              onRefresh={() => fetchMacroOverview(true)}
+              theme={theme}
+              onNavigate={handleSelectSection}
+              watchlistIds={watchlistIds}
+              onToggleWatchlist={handleToggleWatchlist}
+              searchQuery={globalSearch}
+            />
+          )}
+
+          {activeSection === 'CRYPTO' && (
+            <CryptoMarketPage
+              data={macroData}
+              theme={theme}
+              watchlistIds={watchlistIds}
+              onToggleWatchlist={handleToggleWatchlist}
+              searchQuery={globalSearch}
+            />
+          )}
+
+          {activeSection === 'MACRO' && <MacroDataPage data={macroData} theme={theme} />}
+
+          {activeSection === 'LIQUIDITY' && <GlobalLiquidityPage data={macroData} theme={theme} />}
+
+          {activeSection === 'CORRELATIONS' && <CorrelationsPage data={macroData} theme={theme} />}
+
+          {activeSection === 'CALENDAR' && <EconomicCalendarPage data={macroData} />}
+
+          {activeSection === 'SIGNALS' && (
+            <SignalsNewsPage
+              sourcePreset={sourcePreset}
+              onSelectPreset={handleSelectPreset}
+              siteUrl={siteUrl}
+              onSubmitSiteUrl={handleSubmitSiteUrl}
+              siteTitle={siteTitle}
+              watchInterval={watchInterval}
+              onChangeWatchInterval={setWatchInterval}
+              languageMode={languageMode}
+              onChangeLanguageMode={setLanguageMode}
+              viewMode={viewMode}
+              onChangeViewMode={setViewMode}
+              lastSyncedAt={lastSyncedAt}
+              isLoading={isLoading}
+              isSyncing={isSyncing}
+              isLoadingMore={isLoadingMore}
+              hasMore={hasMore}
+              onSyncNow={handleSyncNow}
+              onLoadMore={handleLoadMore}
+              onOpenCustomAnalyzer={() => setIsCustomModalOpen(true)}
+              siteSession={siteSession}
+              onOpenSiteLogin={() => setIsSiteLoginOpen(true)}
+              deepSeekSession={deepSeekSession}
+              aiStatus={aiStatus}
+              onOpenDeepSeekLogin={() => setIsDeepSeekLoginOpen(true)}
+              articles={articles}
+              filteredArticles={filteredArticles}
+              selectedArticle={selectedArticle}
               onSelectArticle={(article) => setSelectedId(article.id)}
               searchQuery={searchQuery}
               onChangeSearch={setSearchQuery}
@@ -457,18 +596,45 @@ export default function App() {
               onChangeSort={setSortMode}
               activeNav={activeNav}
               onSelectNav={setActiveNav}
-              languageMode={languageMode}
-              isLoading={isLoading}
-              isLoadingMore={isLoadingMore}
-              hasMore={hasMore}
-              onLoadMore={handleLoadMore}
-              onSyncNow={handleSyncNow}
+              incomingCount={incomingCount}
+              error={error}
             />
+          )}
 
-            <ArticleInspector article={selectedArticle} languageMode={languageMode} />
-          </div>
-        )}
-      </main>
+          {activeSection === 'WATCHLIST' && (
+            <WatchlistPage
+              data={macroData}
+              watchlistIds={watchlistIds}
+              onToggleWatchlist={handleToggleWatchlist}
+              onNavigate={handleSelectSection}
+            />
+          )}
+
+          {activeSection === 'ALERTS' && (
+            <AlertsPage
+              data={macroData}
+              articles={articles}
+              onNavigate={handleSelectSection}
+            />
+          )}
+
+          {activeSection === 'SETTINGS' && (
+            <SettingsPage
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              languageMode={languageMode}
+              onChangeLanguageMode={setLanguageMode}
+              watchInterval={watchInterval}
+              onChangeWatchInterval={setWatchInterval}
+              siteSession={siteSession}
+              onOpenSiteLogin={() => setIsSiteLoginOpen(true)}
+              deepSeekSession={deepSeekSession}
+              aiStatus={aiStatus}
+              onOpenDeepSeekLogin={() => setIsDeepSeekLoginOpen(true)}
+            />
+          )}
+        </main>
+      </div>
 
       <QuickAnalyzeModal
         isOpen={isCustomModalOpen}

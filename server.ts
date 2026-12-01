@@ -18,6 +18,7 @@ import type {
   SentimentLabel,
   SiteFeedResponse,
 } from './src/types.ts';
+import { getAssetChart, getMacroDashboardOverview } from './backend/services/macroService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1266,6 +1267,29 @@ async function startServer() {
   app.get('/api/ai-status', (req, res) => {
     const dsSession = getDeepSeekSession(req.headers['x-deepseek-session'] as string | undefined);
     res.json(getAiStatus(dsSession));
+  });
+
+  app.get('/api/macro/overview', async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+      const overview = await getMacroDashboardOverview(forceRefresh);
+      res.json(overview);
+    } catch (err) {
+      const formatted = formatApiError(err);
+      res.status(formatted.status).json({ error: formatted.message });
+    }
+  });
+
+  app.get('/api/macro/chart', async (req, res) => {
+    try {
+      const coinId = String(req.query.coin || 'bitcoin');
+      const days = String(req.query.days || '30');
+      const series = await getAssetChart(coinId, days);
+      res.json({ coin: coinId, days, series });
+    } catch (err) {
+      const formatted = formatApiError(err);
+      res.status(formatted.status).json({ error: formatted.message });
+    }
   });
 
   // DeepSeek Account Session Connection

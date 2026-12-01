@@ -1,18 +1,25 @@
 @import "tailwindcss";
-
-@theme {
-  --font-display: "Plus Jakarta Sans", "Noto Sans Sinhala", system-ui, sans-serif;
-  --font-sans: "DM Sans", "Noto Sans Sinhala", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  html {
+  :root {
+    --font-sans: 'Inter', 'DM Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Sinhala', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  body {
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
   }
 }
 
@@ -25,6 +32,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
